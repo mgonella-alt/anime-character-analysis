@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime Character Profiles</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:light;
+ --page:#f6f7f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);
+ --accent:#257de0;--good:#006c10;--bad:#c23435;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--muted:#b9bec7;}
+:root[data-theme="dark"]{color-scheme:dark;
+ --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);
+ --accent:#338ced;--good:#53c556;--bad:#eb6263;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--muted:#4a4f57;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:1.85rem;font-weight:750;letter-spacing:-.01em;margin:4px 0 6px}
+.lede{color:var(--ink2);max-width:760px}
+.meta{font-size:.8rem;color:var(--ink2);text-align:right}
+.meta a{color:var(--accent)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.controls label{font-size:.8rem;color:var(--ink2);font-weight:600}
+select,button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--axis)}
+.seg{display:inline-flex;border:1px solid var(--ring);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;padding:7px 14px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px}
+.kpi .l{font-size:.78rem;color:var(--ink2);font-weight:600}
+.kpi .v{font-size:1.9rem;font-weight:750;margin-top:2px;letter-spacing:-.01em}
+.kpi .n{font-size:.78rem;color:var(--ink2);margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px 14px;min-width:0}
+.card.span2{grid-column:span 2}
+.card h2{font-size:1rem;font-weight:700}
+.card .sub{font-size:.82rem;color:var(--ink2);margin:2px 0 10px}
+.card .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .tbtn{font-size:.72rem;padding:4px 9px;white-space:nowrap}
+.cv{position:relative;height:300px}
+.card.tall .cv{height:420px}
+.tbl{display:none;max-height:300px;overflow:auto}
+.card.showtable .tbl{display:block}.card.showtable .cv{display:none}
+table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:600;position:sticky;top:0;background:var(--surface)}
+td.num,th.num{text-align:right}
+.static .tbl{display:block;max-height:420px}
+section.notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+section.notes .card ul{padding-left:18px;margin-top:8px}
+section.notes .card li{margin:6px 0;font-size:.9rem}
+footer{margin-top:22px;font-size:.78rem;color:var(--ink2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){.grid,section.notes{grid-template-columns:1fr}.card.span2{grid-column:auto}.meta{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">Entertainment analytics · Text &amp; semi-structured data</div>
+  <h1>Anime Character Profiles</h1>
+  <p class="lede">139,497 MyAnimeList characters. Their free-text &#x27;attributes&#x27; JSON was parsed into structured fields (blood type, height, age, birthday) to see what typical character profiles look like.</p>
+ </div>
+ <div class="meta">Michael Gonella &middot; Data Analytics Portfolio<br>Data: mal_characters_detailed.csv (MyAnimeList)</div>
+</header>
+<div class="controls">
+ <label for="view">Gender</label><select id="view"><option value="All characters">All characters</option><option value="Female">Female</option><option value="Male">Male</option></select>
+ <span class="spacer"></span>
+ <div class="seg" role="group" aria-label="Theme"><button id="tLight" aria-pressed="true">Light</button><button id="tDark" aria-pressed="false">Dark</button></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="grid" id="grid"></div>
+<section class="notes">
+ <div class="card"><h2>Key findings</h2><ul><li>Only 8.6% of characters have structured attributes, and only 42% have a biography of 10+ words; 52% just say &#x27;No biography written.&#x27;</li><li>Type A is the most common character blood type (32%), though below its ~40% share of Japan&#x27;s population. Type AB is the most over-represented (18% vs ~10%).</li><li>Listed male characters are taller (median 177 cm) than female characters (160 cm), each a few cm above real Japanese adult averages.</li><li>41% of characters with a stated age are 13–17, reflecting the medium&#x27;s focus on school-age protagonists.</li><li>&#x27;Age&#x27;, &#x27;Height&#x27; and &#x27;Birthday&#x27; are the most commonly filled fields; labels are inconsistent (e.g. &#x27;Blood type&#x27; vs &#x27;Blood Type&#x27;) and needed normalising.</li></ul></div>
+ <div class="card"><h2>Data &amp; method</h2><ul><li>Treated the placeholder &#x27;No biography written.&#x27; as missing; a real biography needs 10+ words (excludes stubs like &#x27;Appears in episode 1.&#x27;).</li><li>Parsed the &#x27;attributes&#x27; JSON string per character with json.loads; malformed entries skipped.</li><li>Normalised field names (case, synonyms such as Birthday/Birthdate); extracted cm heights by regex, keeping 50–250 cm.</li><li>Gender comes from the attribute where stated; blood types matched to A/B/O/AB only.</li><li>Japan blood-type shares are widely cited approximations (A 40%, O 30%, B 20%, AB 10%) for comparison only.</li></ul></div>
+</section>
+<footer><span>Built with Python (pandas) and Chart.js &middot; hover any chart for values, or switch it to a table.</span><span></span></footer>
+</div>
+<script>
+const SPEC={"defaultView":"All characters","views":{"All characters":{"kpis":[["Characters","139,497","MyAnimeList database"],["With a real biography (10+ words)","42%","58,690 characters"],["With structured attributes","8.6%","12,016 characters"],["Median height","167 cm","5,067 with height"]],"charts":[{"type":"hbar","title":"Most common profile fields","sub":"Across 12,016 characters with structured attributes","labels":["Age","Height","Birthday","Blood Type","Weight","Episode","Gender","Likes","Occupation","Race","Gender Identity","Affiliation"],"series":[{"name":"Characters","data":[5929.0,5382.0,4595.0,3036.0,2777.0,915.0,874.0,769.0,725.0,625.0,604.0,600.0]}],"fmt":"int"},{"type":"bar","title":"Blood type: characters vs Japan's population","sub":"Share of characters with a listed blood type","labels":["A","O","B","AB"],"series":[{"name":"Characters","data":[31.713,26.8522,23.1646,18.2702],"slot":0},{"name":"Japan population (approx.)","data":[40.0,30.0,20.0,10.0],"color":"muted"}],"fmt":"pct"},{"type":"bar","title":"Height distribution","sub":"Median female 160 cm · male 177 cm (where gender is listed)","labels":["<140","140–149","150–159","160–169","170–179","180–189","190–199","200+"],"series":[{"name":"Female","data":[11.0,10.0,47.0,51.0,20.0,4.0,1.0,1.0],"slot":0},{"name":"Male","data":[8.0,9.0,14.0,27.0,82.0,57.0,15.0,20.0],"slot":1}],"fmt":"int","xTitle":"cm"},{"type":"bar","title":"Stated age","sub":"Median 18 · 41% are teenagers","labels":["Under 13","13–17","18–24","25–34","35–49","50+"],"series":[{"name":"Characters","data":[398.0,2272.0,1301.0,896.0,401.0,224.0]}],"fmt":"int"},{"type":"bar","title":"Birthday month","sub":"Where a birthday is listed","labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"series":[{"name":"Characters","data":[378.0,400.0,422.0,482.0,424.0,463.0,427.0,451.0,426.0,420.0,502.0,442.0]}],"fmt":"int"},{"type":"bar","title":"Description length","sub":"Words per biography; median 43","labels":["1–24","25–49","50–99","100–199","200–399","400+"],"series":[{"name":"Characters","data":[22412.0,14291.0,15223.0,9834.0,4240.0,1244.0]}],"fmt":"int","xTitle":"Words"}]},"Female":{"kpis":[["Characters","366","With gender listed"],["With a real biography (10+ words)","–",""],["With structured attributes","366","Profiles parsed"],["Median height","160 cm","145 with height"]],"charts":[{"type":"bar","title":"Blood type: characters vs Japan's population","sub":"Share of characters with a listed blood type","labels":["A","O","B","AB"],"series":[{"name":"Characters","data":[36.1111,27.7778,18.0556,18.0556],"slot":0},{"name":"Japan population (approx.)","data":[40.0,30.0,20.0,10.0],"color":"muted"}],"fmt":"pct"},{"type":"bar","title":"Height distribution","sub":"Median 160 cm","labels":["<140","140–149","150–159","160–169","170–179","180–189","190–199","200+"],"series":[{"name":"Female","data":[11.0,10.0,47.0,51.0,20.0,4.0,1.0,1.0],"slot":0}],"fmt":"int","xTitle":"cm"},{"type":"bar","title":"Stated age","sub":"Median 16 · 54% are teenagers","labels":["Under 13","13–17","18–24","25–34","35–49","50+"],"series":[{"name":"Characters","data":[31.0,104.0,37.0,11.0,3.0,5.0]}],"fmt":"int"},{"type":"bar","title":"Birthday month","sub":"Where a birthday is listed","labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"series":[{"name":"Characters","data":[7.0,5.0,11.0,18.0,14.0,14.0,11.0,10.0,19.0,9.0,10.0,9.0]}],"fmt":"int"}]},"Male":{"kpis":[["Characters","534","With gender listed"],["With a real biography (10+ words)","–",""],["With structured attributes","534","Profiles parsed"],["Median height","177 cm","232 with height"]],"charts":[{"type":"bar","title":"Blood type: characters vs Japan's population","sub":"Share of characters with a listed blood type","labels":["A","O","B","AB"],"series":[{"name":"Characters","data":[32.4561,30.7018,14.0351,22.807],"slot":0},{"name":"Japan population (approx.)","data":[40.0,30.0,20.0,10.0],"color":"muted"}],"fmt":"pct"},{"type":"bar","title":"Height distribution","sub":"Median 177 cm","labels":["<140","140–149","150–159","160–169","170–179","180–189","190–199","200+"],"series":[{"name":"Male","data":[8.0,9.0,14.0,27.0,82.0,57.0,15.0,20.0],"slot":1}],"fmt":"int","xTitle":"cm"},{"type":"bar","title":"Stated age","sub":"Median 18 · 36% are teenagers","labels":["Under 13","13–17","18–24","25–34","35–49","50+"],"series":[{"name":"Characters","data":[25.0,95.0,67.0,41.0,22.0,13.0]}],"fmt":"int"},{"type":"bar","title":"Birthday month","sub":"Where a birthday is listed","labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"series":[{"name":"Characters","data":[15.0,19.0,15.0,18.0,18.0,17.0,21.0,16.0,14.0,22.0,27.0,12.0]}],"fmt":"int"}]}}};
+const SLOTS=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const charts={};
+function fmt(v,f){if(v===null||v===undefined||Number.isNaN(v))return '–';
+ const a=Math.abs(v);
+ const short=(x,p)=>a>=1e9?(x/1e9).toFixed(1)+'bn':a>=1e6?(x/1e6).toFixed(1)+'m':a>=1e4?(x/1e3).toFixed(0)+'k':x.toLocaleString('en-GB',{maximumFractionDigits:p});
+ switch(f){case 'gbp':return '£'+short(v,0);case 'usd':return '$'+short(v,0);case 'eur':return '€'+short(v,0);
+  case 'usdm':return '$'+v.toLocaleString('en-GB',{maximumFractionDigits:0})+'m';
+  case 'pct':return v.toLocaleString('en-GB',{maximumFractionDigits:1})+'%';
+  case 'dec1':return v.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
+  case 'dec2':return v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  case 'gbpf':return '£'+Math.round(v).toLocaleString('en-GB');case 'usdf':return '$'+Math.round(v).toLocaleString('en-GB');case 'eurf':return '€'+Math.round(v).toLocaleString('en-GB');
+  case 'int':return Math.round(v).toLocaleString('en-GB');
+  case 'year':return String(v);
+  default:return short(v,1);}}
+function colorFor(c,i,s){if(s.color==='muted')return css('--muted');const k=(s.slot!==undefined?s.slot:i);return css(SLOTS[k%8]);}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function tableHTML(c){
+ if(c.type==='table'){let h='<table><thead><tr>'+c.columns.map((k,j)=>`<th class="${c.colfmt&&c.colfmt[j]&&c.colfmt[j]!=='text'?'num':''}">${esc(k)}</th>`).join('')+'</tr></thead><tbody>';
+  c.rows.forEach(r=>{h+='<tr>'+r.map((v,j)=>{const f=c.colfmt?c.colfmt[j]:'text';return f&&f!=='text'?`<td class="num">${fmt(v,f)}</td>`:`<td>${esc(v)}</td>`}).join('')+'</tr>'});return h+'</tbody></table>';}
+ if(c.type==='scatter'){let h=`<table><thead><tr><th>${esc(c.pointLabel||'Point')}</th><th class="num">${esc(c.xTitle||'x')}</th><th class="num">${esc(c.yTitle||'y')}</th></tr></thead><tbody>`;
+  c.series.forEach(s=>s.points.forEach(p=>{h+=`<tr><td>${esc(p.label||s.name)}</td><td class="num">${fmt(p.x,c.xfmt)}</td><td class="num">${fmt(p.y,c.fmt)}</td></tr>`}));return h+'</tbody></table>';}
+ let h='<table><thead><tr><th>'+esc(c.catTitle||'')+'</th>'+c.series.map(s=>`<th class="num">${esc(s.name)}</th>`).join('')+'</tr></thead><tbody>';
+ c.labels.forEach((l,i)=>{h+=`<tr><td>${esc(l)}</td>`+c.series.map(s=>`<td class="num">${fmt(s.data[i],c.fmt)}</td>`).join('')+'</tr>'});return h+'</tbody></table>';}
+function build(c,el){
+ const grid=css('--grid'),ink2=css('--ink2'),axis=css('--axis'),surface=css('--surface');
+ const horiz=c.type==='hbar', stacked=!!c.stacked, multi=(c.series||[]).length>1;
+ let type=c.type==='hbar'||c.type==='bar'?'bar':c.type;
+ const ds=(c.series||[]).map((s,i)=>{const col=colorFor(c,i,s);
+  if(type==='scatter')return{label:s.name,data:s.points,backgroundColor:col+'cc',borderColor:surface,borderWidth:1,pointRadius:c.r||4.5,pointHoverRadius:7};
+  if(type==='line')return{label:s.name,data:s.data,borderColor:col,backgroundColor:col,borderWidth:2,pointRadius:c.points===false?0:(c.labels.length>40?0:3),pointHoverRadius:5,tension:0,spanGaps:true,fill:false};
+  return{label:s.name,data:s.data,backgroundColor:s.colors?s.colors.map(k=>k==='muted'?css('--muted'):css(SLOTS[k%8])):col,borderRadius:stacked?0:4,borderSkipped:horiz?'left':'bottom',borderColor:surface,borderWidth:stacked?{top:horiz?0:2,right:horiz?2:0}:0,maxBarThickness:c.thick||28,categoryPercentage:.78,barPercentage:multi&&!stacked?.92:.8};});
+ const valAxis={grid:{color:grid,drawTicks:false},border:{display:false},ticks:{color:ink2,padding:6,precision:(c.fmt==='int'?0:undefined),callback:v=>fmt(v,c.fmt)},stacked,beginAtZero:c.zero!==false,title:{display:!!c.yTitle,text:c.yTitle||'',color:ink2}};
+ if(c.yMax!==undefined)valAxis.max=c.yMax; if(c.yMin!==undefined)valAxis.min=c.yMin;
+ const catAxis={grid:{display:false},border:{color:axis},ticks:{color:ink2,autoSkip:!horiz&&c.labels&&c.labels.length>14,maxRotation:0,font:{size:11}},stacked,title:{display:!!c.xTitle&&type!=='scatter',text:c.xTitle||'',color:ink2}};
+ let scales=horiz?{x:valAxis,y:catAxis}:{x:catAxis,y:valAxis};
+ if(type==='scatter'){scales={x:{type:'linear',grid:{color:grid},border:{display:false},ticks:{color:ink2,callback:v=>fmt(v,c.xfmt)},title:{display:true,text:c.xTitle,color:ink2},min:c.xMin,max:c.xMaxV},y:{grid:{color:grid},border:{display:false},ticks:{color:ink2,callback:v=>fmt(v,c.fmt)},title:{display:true,text:c.yTitle,color:ink2},min:c.yMin,max:c.yMax}};}
+ if(c.type==='line'&&c.yMin!==undefined)scales.y.beginAtZero=false;
+ const cfg={type,data:{labels:c.labels,datasets:ds},options:{indexAxis:horiz?'y':'x',maintainAspectRatio:false,animation:{duration:350},
+  interaction:type==='line'?{mode:'index',intersect:false}:{mode:'nearest',intersect:type==='scatter'},
+  plugins:{legend:{display:multi||!!c.legend,position:'top',align:'start',labels:{color:ink2,boxWidth:10,boxHeight:10,useBorderRadius:true,borderRadius:2,font:{size:12}}},
+   tooltip:{backgroundColor:css('--ink'),titleColor:css('--surface'),bodyColor:css('--surface'),padding:10,cornerRadius:8,
+    callbacks:{label:ctx=>{if(type==='scatter'){const p=ctx.raw;return (p.label?p.label+': ':'')+`${c.xTitle} ${fmt(p.x,c.xfmt)}, ${c.yTitle} ${fmt(p.y,c.fmt)}`;}
+     return (multi?ctx.dataset.label+': ':'')+fmt(horiz?ctx.parsed.x:ctx.parsed.y,c.fmt)+(c.suffix||'');}}}},scales}};
+ if(type==='line')cfg.options.plugins.tooltip.callbacks.title=items=>items[0].label;
+ return new Chart(el,cfg);}
+let current=SPEC.defaultView;
+function render(){const v=SPEC.views[current];
+ document.getElementById('kpis').innerHTML=v.kpis.map(k=>`<div class="kpi"><div class="l">${esc(k[0])}</div><div class="v">${esc(k[1])}</div><div class="n">${esc(k[2]||'')}</div></div>`).join('');
+ Object.values(charts).forEach(ch=>ch.destroy());
+ const g=document.getElementById('grid');g.innerHTML='';
+ v.charts.forEach((c,i)=>{const d=document.createElement('div');d.className='card'+(c.span===2?' span2':'')+(c.tall?' tall':'')+(c.type==='table'?' static':'');
+  d.innerHTML=`<div class="head"><div><h2>${esc(c.title)}</h2><div class="sub">${esc(c.sub||'')}</div></div>${c.type==='table'?'':'<button class="tbtn" aria-pressed="false">Table</button>'}</div>`+(c.type==='table'?'':'<div class="cv"><canvas role="img" aria-label="'+esc(c.title)+'"></canvas></div>')+`<div class="tbl">${tableHTML(c)}</div>`;
+  g.appendChild(d);
+  if(c.type==='hbar'&&c.labels.length>12)d.querySelector('.cv').style.height=Math.max(300,c.labels.length*19+60)+'px';
+  if(c.type!=='table'){charts[i]=build(c,d.querySelector('canvas'));
+   const b=d.querySelector('.tbtn');b.onclick=()=>{const on=d.classList.toggle('showtable');b.textContent=on?'Chart':'Table';b.setAttribute('aria-pressed',on)};}});}
+function setTheme(t){document.documentElement.dataset.theme=t;document.getElementById('tLight').setAttribute('aria-pressed',t==='light');document.getElementById('tDark').setAttribute('aria-pressed',t==='dark');
+ try{localStorage.setItem('mg-theme',t)}catch(e){} render();}
+document.getElementById('tLight').onclick=()=>setTheme('light');document.getElementById('tDark').onclick=()=>setTheme('dark');
+const sel=document.getElementById('view');if(sel)sel.onchange=e=>{current=e.target.value;render();};
+let t0='light';try{t0=localStorage.getItem('mg-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}
+setTheme(t0);
+</script>
+</body>
+</html>
